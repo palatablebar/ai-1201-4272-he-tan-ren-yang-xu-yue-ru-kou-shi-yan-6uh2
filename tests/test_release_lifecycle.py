@@ -120,3 +120,36 @@ class TestReleaseLifecycle(TestCase):
         with self.assertRaises(ContractError) as denied:
             self.engine.feedback(observation | {'actor':'wrong-operator'})
         self.assertEqual(denied.exception.code, 'unknown_exposure')
+
+    def test_fallback_receipt_keeps_original_assignment_out_of_control_sample(self):
+        # A congestion hand-off must remain traceable to the pilot split without inflating control.
+        self.engine.publish(self.sample['seed'])
+        preview = self.engine.lookup(self.sample['demand'])
+        self.engine.feedback(self.sample['feedback'] | {'exposure': preview['request']})
+        switched = self.engine.lookup(self.sample['demand'] | {'at': self.sample['recheck']['at']})
+        experiment = switched['context']['experiment']
+        self.assertEqual(experiment['arm'], 'desk')
+        self.assertEqual(experiment['assigned_arm'], 'pilot')
+        self.assertEqual(experiment['fallback'], 'review_circuit_open')
+        with self.engine.journal.transaction() as db:
+            row = db.execute('SELECT arm, assigned_arm, fallback FROM lookups WHERE id=?',
+                             (switched['request'],)).fetchone()
+        self.assertEqual((row['arm'], row['assigned_arm'], row['fallback']),
+                         ('desk', 'pilot', 'review_circuit_open'))
+        with self.engine.journal.transaction() as db:
+            counted = self.engine.journal.measured(db, self.sample['recheck']['at'] + 10)
+        self.assertNotIn(('river-steward', 'desk', 'renewal-v3'), counted)
+        self.assertEqual(counted[('river-steward', 'pilot', 'renewal-v3')]['measured'], 1)
+
+    def test_fallback_observation_does_not_skew_the_control_window(self):
+        self.engine.publish(self.sample['seed'])
+        preview = self.engine.lookup(self.sample['demand'])
+        self.engine.feedback(self.sample['feedback'] | {'exposure': preview['request']})
+        switched = self.engine.lookup(self.sample['demand'] | {'at': self.sample['recheck']['at']})
+        latest = self.sample['recheck']['at'] + 100
+        outcome = self.engine.feedback({'actor': 'operator', 'event': 'observed-failure', 'success': False,
+                                        'elapsed_ms': 1200, 'at': latest, 'exposure': switched['request']})
+        self.assertEqual(outcome['status'], 'recorded')
+        with self.engine.journal.transaction() as db:
+            counted = self.engine.journal.measured(db, latest + 1)
+        self.assertNotIn(('river-steward', 'desk', 'renewal-v3'), counted)

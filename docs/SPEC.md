@@ -18,7 +18,7 @@
 | `renewal_windows` | 认养合同续约只能在窗口内进入线上申报 | `start_field`, `end_field`, `span`, `cutoff` |
 | `intake_allocator` | 稳定分槽并保留一部分原线下入口流量 | `experiment`, `salt`, `epoch`, `traffic`, `variant`, `control` |
 | `campaign_occupancy` | 组织占用其他试验档位时回到常规续约 | `namespace`, `reserved`, `flag` |
-| `review_saturation` | 从续约回执约定时间计算审件拥塞熔断 | `minimum`, `error_cap`, `max_elapsed` |
+| `review_saturation` | 从续约回执约定时间计算审件拥塞熔断，并在试点渠道审不完、缺表或少签时转人工。 | `minimum`, `error_cap`, `max_elapsed` |
 | `renewal_entry` | 按交付门槛生成业务动作，附参考数据和诊断。 | `group_cap`, `min_score` |
 
 ## 异常与恢复
@@ -26,3 +26,13 @@
 单行时间区间倒置、重复业务键、已删除记录重复删或同一作用域内规则重叠时，发布回执登记原因码，保留同批其他有效变更。
 通过 `restore` 指向已提交版本，系统提交一个新的发布号。撤回登记及当前的权限或禁用表继续生效，可由发布者单独调整。
 查询降级统一由相同业务路径输出。无匹配时 `result` 为空，`context.decision` 返回带 `no_action` 的结论。
+
+## 转人工分流
+
+试点档位切回人工窗口分三种互斥原因，分别写入回执：
+
+- `review_circuit_open`：按续约回执观测到的失败率或耗时触发的拥塞熔断。
+- `review_timeout_fallback`：该组织全部在线试点渠道都超出 `max_median_review`，且仍有可受理的人工窗口时。
+- `paper_intake_required`：能按时审件的试点渠道都缺表或少签，并逐条记入 `paper_intake.missing`；有完整试点渠道时只淘汰缺件项，试点不变。
+
+未触发以上任一原因时，表齐签齐且审得过来的渠道照常走线上。转人工的回执在 `experiment.assigned_arm` 保留原试点分流，人工侧观测带 `fallback` 标记，不计入对照组样本。附件处理沿用现有收件路径。

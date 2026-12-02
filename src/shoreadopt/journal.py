@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS commands (command_id TEXT PRIMARY KEY, digest TEXT NO
 CREATE TABLE IF NOT EXISTS lookups (
     id INTEGER PRIMARY KEY, actor TEXT NOT NULL, revision INTEGER NOT NULL, thread TEXT,
     clue TEXT, scope TEXT NOT NULL, search_at INTEGER NOT NULL, count INTEGER NOT NULL,
-    experiment TEXT, arm TEXT, outcome_epoch TEXT);
+    experiment TEXT, arm TEXT, outcome_epoch TEXT, assigned_arm TEXT, fallback TEXT);
 CREATE INDEX IF NOT EXISTS conversation_latest ON lookups(actor, thread, id DESC);
 CREATE TABLE IF NOT EXISTS feedback (
     exposure INTEGER NOT NULL REFERENCES lookups(id), event TEXT NOT NULL,
@@ -38,6 +38,13 @@ INSERT OR IGNORE INTO releases VALUES (0, 0, NULL, 'initial', 0);
 '''
 
 
+def migrate(db):
+    columns = {row['name'] for row in db.execute('PRAGMA table_info(lookups)')}
+    for name in ('assigned_arm', 'fallback'):
+        if name not in columns:
+            db.execute(f'ALTER TABLE lookups ADD COLUMN {name} TEXT')
+
+
 class StewardshipRegister:
     def __init__(self, filename):
         self.filename = Path(filename)
@@ -45,6 +52,7 @@ class StewardshipRegister:
         with closing(self.connect()) as db:
             db.execute('PRAGMA journal_mode=WAL')
             db.executescript(DDL)
+            migrate(db)
 
     def connect(self):
         db = sqlite3.connect(self.filename, timeout=6, isolation_level=None)
@@ -143,17 +151,19 @@ class StewardshipRegister:
     def measured(db, at):
         measurements = db.execute('''SELECT l.experiment,l.arm,l.outcome_epoch,count(*) AS measured,
                  sum(1-f.success) AS faults, sum(f.elapsed) AS elapsed FROM feedback f
-                 JOIN lookups l ON l.id=f.exposure WHERE f.recorded<=? AND f.recorded>?-86400
+                 JOIN lookups l ON l.id=f.exposure WHERE l.fallback IS NULL AND f.recorded<=? AND f.recorded>?-86400
                  GROUP BY l.experiment,l.arm,l.outcome_epoch''', (at, at))
         return {(r['experiment'], r['arm'], r['outcome_epoch']): dict(r) for r in measurements}
 
     @staticmethod
     def record_lookup(db, demand, revision, clue, results, allocation):
-        experiment, arm, epoch = allocation or (None, None, None)
+        allocation = allocation or {}
         cursor = db.execute('''INSERT INTO lookups(actor, revision, thread, clue, scope, search_at, count,
-                                                   experiment, arm, outcome_epoch) VALUES (?,?,?,?,?,?,?,?,?,?)''',
+                                                   experiment, arm, outcome_epoch, assigned_arm, fallback)
+                                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)''',
                             (demand.actor, revision, demand.thread, clue if demand.thread else None, demand.scope,
-                             demand.at, results, experiment, arm, epoch))
+                             demand.at, results, allocation.get('experiment'), allocation.get('arm'),
+                             allocation.get('epoch'), allocation.get('assigned_arm'), allocation.get('fallback')))
         return cursor.lastrowid
 
     @staticmethod

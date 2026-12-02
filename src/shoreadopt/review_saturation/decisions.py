@@ -6,6 +6,7 @@ def evaluate_health(frame, policies):
     experiment = frame.intake_trace.get('experiment')
     if not experiment:
         return
+    origin = experiment['arm']
     watched = (experiment['name'], experiment['variant'], experiment['epoch'])
     window = frame.feedback.get(watched)
     settings = applicable(frame, policies)
@@ -16,16 +17,66 @@ def evaluate_health(frame, policies):
         if measured >= cap['minimum'] and degraded(window, cap):
             experiment['arm'] = experiment['control']
             experiment['reason'] = 'review_circuit_open'
+            experiment['fallback'] = 'review_circuit_open'
             frame.renewal_blocks['review_circuit_open'] += 1
         experiment['observed'] = measured
+    if experiment['arm'] == experiment['variant'] and review_timeout_cleared(frame) \
+            and manual_available(frame, experiment):
+        experiment['arm'] = experiment['control']
+        experiment['reason'] = 'review_timeout_fallback'
+        experiment['fallback'] = 'review_timeout'
+        frame.renewal_blocks['review_timeout_fallback'] += 1
+    if experiment['arm'] == experiment['variant']:
+        preserve_paper_intake(frame, experiment)
+    # A hand-off to the manual window keeps the original pilot split on the receipt for audit.
+    if experiment.get('fallback'):
+        experiment['assigned_arm'] = origin
     arm = experiment['arm']
     for ref, entry in list(frame.intake_options.items()):
         if entry.renewal_facts.get('arm') != arm:
             frame.reject(ref, 'other_experiment_arm')
         else:
             frame.intake_options[ref] = entry.vote('review_pressure', 1., experiment_arm=arm)
-    if frame.intake_options:
-        frame.intake_trace['allocation'] = (experiment['name'], arm, experiment['epoch'])
+    if frame.intake_options or experiment.get('fallback'):
+        allocation = {'experiment': experiment['name'], 'arm': arm, 'epoch': experiment['epoch']}
+        if experiment.get('fallback'):
+            allocation['assigned_arm'] = origin
+            allocation['fallback'] = experiment['fallback']
+        frame.intake_trace['allocation'] = allocation
+
+
+def review_timeout_cleared(frame):
+    # Only a review-timeout sweep of every online pilot candidate for this organization
+    # may hand the case to the manual window.
+    before = frame.internal.get('review_stage', {}).get('variant_before', {})
+    if not before:
+        return False
+    maximum = frame.demand.renewal_facts.get('max_median_review')
+    if maximum is None:
+        return False
+    submitted = frame.demand.renewal_facts.get('agreement')
+    relevant = [ref for ref, facts in before.items()
+                if not submitted or facts.get('organization') == submitted]
+    if not relevant:
+        return False
+    rejected = frame.internal.get('review_stage', {}).get('rejects', {})
+    for ref in relevant:
+        if ref in frame.intake_options:
+            return False
+        measured = before[ref].get('median_review')
+        if measured is None or measured <= maximum:
+            return False
+        if rejected.get(ref, (None,))[0] != 'median_review_constraint':
+            return False
+    return True
+
+
+def manual_available(frame, experiment):
+    # A hand-off is only useful when a manual window for this organization is still on the table.
+    submitted = frame.demand.renewal_facts.get('agreement')
+    return any(entry.renewal_facts.get('arm') == experiment['control']
+               and (not submitted or entry.renewal_facts.get('organization') == submitted)
+               for entry in frame.intake_options.values())
 
 
 def degraded(window, cap):
@@ -101,12 +152,21 @@ def operational_constraints(frame):
                 if field in frame.demand.renewal_facts]
     if not filtered:
         return
+    assignment = frame.intake_trace.get('experiment') or {}
+    variant = assignment.get('variant')
+    if variant is not None:
+        frame.internal['review_stage'] = {'variant_before': {ref: dict(entry.renewal_facts)
+                                                             for ref, entry in frame.intake_options.items()
+                                                             if entry.renewal_facts.get('arm') == variant},
+                                          'rejects': {}}
+    rejected = frame.internal.get('review_stage', {}).get('rejects', {})
     for ref, entry in list(frame.intake_options.items()):
         explanations = dict(entry.renewal_facts.get('criteria', {}))
         credibility = []
         for field, verify, metric, value in filtered:
             admissible = verify(entry, value)
             if admissible is None:
+                rejected[ref] = (metric + '_constraint', field)
                 frame.reject(ref, metric + '_constraint')
                 break
             weight, proof = admissible
@@ -117,28 +177,38 @@ def operational_constraints(frame):
 
 
 def assess(frame, policies):
-    preserve_paper_intake(frame, policies)
     operational_constraints(frame)
     evaluate_health(frame, policies)
 
 
-
-def preserve_paper_intake(frame, sheets):
-    assignment = frame.intake_trace.get('experiment')
-    if not assignment or not frame.intake_options or assignment['arm'] != assignment['variant']:
-        return
+def preserve_paper_intake(frame, experiment):
     submitted = frame.demand.renewal_facts.get('agreement')
-    forms = []
-    for row in frame.intake_options.values():
-        if row.renewal_facts.get('arm') != assignment['variant']:
-            continue
-        if submitted and row.renewal_facts.get('organization') != submitted:
-            continue
-        current = row.renewal_facts.get('available_forms',0)
-        signoffs = row.renewal_facts.get('absent_signatures',0)
-        if current > 0 and signoffs==0:
-            forms.append(row.ref)
-    if not forms:
-        assignment['arm'] = assignment['control']
-        assignment['reason'] = 'paper_intake_required'
-        frame.renewal_blocks['paper_intake_required'] += 1
+    candidates = [row for row in frame.intake_options.values()
+                  if row.renewal_facts.get('arm') == experiment['variant']
+                  and (not submitted or row.renewal_facts.get('organization') == submitted)]
+    if not candidates:
+        return
+    missing = {}
+    complete = []
+    for row in candidates:
+        gaps = []
+        if row.renewal_facts.get('available_forms', 0) <= 0:
+            gaps.append('missing_forms')
+        if row.renewal_facts.get('absent_signatures', 0) > 0:
+            gaps.append('missing_signatures')
+        if gaps:
+            missing[row.ref] = gaps
+        else:
+            complete.append(row.ref)
+    for ref in missing:
+        frame.reject(ref, 'paper_intake_incomplete')
+    if complete:
+        if missing:
+            frame.intake_trace['paper_intake'] = {'reason': 'paper_intake_incomplete', 'missing': missing}
+        return
+    experiment['arm'] = experiment['control']
+    experiment['reason'] = 'paper_intake_required'
+    experiment['fallback'] = 'paper_intake_required'
+    experiment['missing'] = missing
+    frame.intake_trace['paper_intake'] = {'reason': 'paper_intake_required', 'missing': missing}
+    frame.renewal_blocks['paper_intake_required'] += 1
