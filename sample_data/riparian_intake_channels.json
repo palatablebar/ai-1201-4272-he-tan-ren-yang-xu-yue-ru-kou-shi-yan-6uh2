@@ -1,0 +1,446 @@
+{
+  "seed": {
+    "command": "load-baseline",
+    "expected": 0,
+    "reason": "导入当前在用台账",
+    "operations": {
+      "shore_terms": [
+        {
+          "ref": "desk-phrase",
+          "form": "续约",
+          "expansions": [
+            "合同续签"
+          ],
+          "scope": "desk",
+          "priority": 4,
+          "starts": 19700
+        },
+        {
+          "ref": "regional-phrase",
+          "form": "续约",
+          "expansions": [
+            "steward-renewal"
+          ],
+          "scope": "global",
+          "starts": 19720
+        }
+      ],
+      "renewal_intakes": [
+        {
+          "ref": "replacement-a",
+          "label": "河道窗口人工收件",
+          "group": "north",
+          "field": "合同续签 水岸维护。河滩 认养 续约。",
+          "keywords": [
+            "合同续签",
+            "水岸维护",
+            "steward-renewal"
+          ],
+          "location_code": "focus-a",
+          "starts": 19700,
+          "ends": 20240,
+          "quality": 0.86,
+          "filing_from": 19986,
+          "filing_until": 20054,
+          "organization": "river-patrol",
+          "arm": "desk",
+          "notice_age": 5.0,
+          "service_seats": 3.0,
+          "bank_reach": 4.0,
+          "active_days": 8.0,
+          "permit_years": 2.0,
+          "absent_signatures": 0,
+          "survey_hold": 7.0,
+          "contact_volume": 9.0,
+          "pilot_ratio": 40.0,
+          "review_weight": 8.0,
+          "available_forms": 4.0,
+          "overlapping_campaigns": 1.0,
+          "consent_hold": 2.0,
+          "completed_clearance": 4.0,
+          "shared_sessions": 4.0,
+          "median_review": 30.0,
+          "queue_spare": 3.0,
+          "reviewer_count": 2.0,
+          "attachment_errors": 1.0
+        },
+        {
+          "ref": "replacement-b",
+          "label": "单位续约自助申报",
+          "group": "south",
+          "field": "水岸维护 steward-renewal。工作登记更新后生效。",
+          "keywords": [
+            "合同续签",
+            "水岸维护"
+          ],
+          "location_code": "focus-b",
+          "starts": 19700,
+          "ends": null,
+          "quality": 0.76,
+          "filing_from": 20003,
+          "filing_until": 20094,
+          "organization": "river-patrol",
+          "arm": "pilot",
+          "notice_age": 4.0,
+          "service_seats": 4.0,
+          "bank_reach": 3.25,
+          "active_days": 10.0,
+          "permit_years": 2.0,
+          "absent_signatures": 0,
+          "survey_hold": 6.0,
+          "contact_volume": 10.0,
+          "pilot_ratio": 33.75,
+          "review_weight": 7.0,
+          "available_forms": 5.0,
+          "overlapping_campaigns": 0.0,
+          "consent_hold": 1.0,
+          "completed_clearance": 5.0,
+          "shared_sessions": 3.0,
+          "median_review": 24.5,
+          "queue_spare": 4.0,
+          "reviewer_count": 3.0,
+          "attachment_errors": 0.0
+        },
+        {
+          "ref": "replacement-c",
+          "label": "已过期社团档位",
+          "group": "north",
+          "field": "合同续签 水岸维护。河滩 认养 续约。",
+          "keywords": [
+            "合同续签",
+            "水岸维护"
+          ],
+          "location_code": "focus-a",
+          "starts": 19700,
+          "ends": null,
+          "quality": 0.59,
+          "filing_from": 19980,
+          "filing_until": 20023,
+          "organization": "river-patrol",
+          "arm": "pilot",
+          "notice_age": 6.0,
+          "service_seats": 2.0,
+          "bank_reach": 4.75,
+          "active_days": 6.0,
+          "permit_years": 2.0,
+          "absent_signatures": 0.0,
+          "survey_hold": 8.0,
+          "contact_volume": 8.0,
+          "pilot_ratio": 46.25,
+          "review_weight": 9.0,
+          "available_forms": 3.0,
+          "overlapping_campaigns": 2.0,
+          "consent_hold": 3.0,
+          "completed_clearance": 3.0,
+          "shared_sessions": 5.0,
+          "median_review": 35.5,
+          "queue_spare": 2.0,
+          "reviewer_count": 1.0,
+          "attachment_errors": 2.0
+        },
+        {
+          "ref": "replacement-d",
+          "label": "资料纸质补寄入口",
+          "group": "south",
+          "field": "水岸维护 steward-renewal。工作登记更新后生效。",
+          "keywords": [
+            "合同续签",
+            "水岸维护"
+          ],
+          "location_code": "focus-a",
+          "starts": 20080,
+          "ends": null,
+          "quality": 0.82,
+          "filing_from": 20090,
+          "filing_until": 20120,
+          "organization": "river-patrol",
+          "arm": "desk",
+          "notice_age": 8.0,
+          "service_seats": 6.0,
+          "bank_reach": 10.0,
+          "active_days": 12.0,
+          "permit_years": 4.0,
+          "absent_signatures": 1.0,
+          "survey_hold": 11.0,
+          "contact_volume": 14.0,
+          "pilot_ratio": 58.75,
+          "review_weight": 10,
+          "available_forms": 6.0,
+          "overlapping_campaigns": 2.0,
+          "consent_hold": 4.0,
+          "completed_clearance": 6.0,
+          "shared_sessions": 7.0,
+          "median_review": 46.5,
+          "queue_spare": 5.0,
+          "reviewer_count": 4.0,
+          "attachment_errors": 2.0
+        }
+      ],
+      "renewal_windows": [
+        {
+          "ref": "desk-policy",
+          "starts": 19100,
+          "weight": 0.55,
+          "start_field": "filing_from",
+          "end_field": "filing_until",
+          "span": 6,
+          "cutoff": 0
+        }
+      ],
+      "intake_allocator": [
+        {
+          "ref": "desk-policy",
+          "starts": 19100,
+          "weight": 0.55,
+          "experiment": "river-steward",
+          "salt": "paper-to-form",
+          "epoch": "renewal-v3",
+          "traffic": 10000,
+          "variant": "pilot",
+          "control": "desk"
+        }
+      ],
+      "campaign_occupancy": [
+        {
+          "ref": "desk-policy",
+          "starts": 19100,
+          "weight": 0.55,
+          "namespace": "steward-renewal",
+          "reserved": [],
+          "flag": "document-flow"
+        }
+      ],
+      "review_saturation": [
+        {
+          "ref": "desk-policy",
+          "starts": 19100,
+          "weight": 0.55,
+          "minimum": 1,
+          "error_cap": 0.45,
+          "max_elapsed": 900
+        }
+      ],
+      "renewal_entry": [
+        {
+          "ref": "desk-delivery",
+          "group_cap": 2,
+          "min_score": 0,
+          "starts": 19880
+        }
+      ]
+    }
+  },
+  "demand": {
+    "query": "河滩 认养 续约",
+    "at": 20000,
+    "actor": "operator",
+    "scope": "desk",
+    "limit": 5,
+    "facts": {
+      "agreement": "river-patrol",
+      "renew_at": 20001,
+      "campaigns": [],
+      "maximum_notice_age": 5.0,
+      "left_until_renewal": 8.0,
+      "max_pilot_ratio": 40.0
+    },
+    "thread": "counter-11"
+  },
+  "change": {
+    "command": "revise-operation",
+    "expected": 1,
+    "reason": "认养入口流量切换与续约审件异常回执联动",
+    "operations": {
+      "shore_terms": [
+        {
+          "ref": "desk-phrase",
+          "form": "续约",
+          "expansions": [
+            "水岸维护",
+            "steward-renewal"
+          ],
+          "scope": "desk",
+          "priority": 4,
+          "starts": 19700
+        }
+      ],
+      "renewal_intakes": [
+        {
+          "ref": "replacement-b",
+          "label": "单位续约自助申报",
+          "group": "south",
+          "field": "水岸维护 steward-renewal。工作登记更新后生效。",
+          "keywords": [
+            "合同续签",
+            "水岸维护"
+          ],
+          "location_code": "focus-b",
+          "starts": 19700,
+          "ends": null,
+          "quality": 0.94,
+          "filing_from": 20003,
+          "filing_until": 20094,
+          "organization": "river-patrol",
+          "arm": "pilot",
+          "service_seats": 4.0,
+          "bank_reach": 3.25,
+          "permit_years": 2.0,
+          "absent_signatures": 0,
+          "survey_hold": 6.0,
+          "pilot_ratio": 33.75,
+          "review_weight": 7.0,
+          "available_forms": 5.0,
+          "overlapping_campaigns": 0.0,
+          "consent_hold": 1.0,
+          "completed_clearance": 5.0,
+          "shared_sessions": 3.0,
+          "median_review": 24.5,
+          "queue_spare": 4.0,
+          "reviewer_count": 3.0,
+          "attachment_errors": 0.0,
+          "permit_review_book": {
+            "review_day": "SHR-edition-b",
+            "signed_at": 19998,
+            "observations": {
+              "SHR:notice-age": {
+                "unit": "weeks",
+                "quantity": 0.571429
+              },
+              "SHR:active-days": {
+                "unit": "weeks",
+                "quantity": 1.428571
+              },
+              "SHR:contact-volume": {
+                "unit": "count",
+                "quantity": 10.0
+              }
+            }
+          }
+        },
+        {
+          "ref": "broken-inbound",
+          "label": "验收夹页",
+          "group": "north",
+          "starts": 20005,
+          "ends": 19995
+        },
+        {
+          "ref": "foreign-measurement",
+          "label": "单位续约自助申报",
+          "group": "south",
+          "field": "水岸维护 steward-renewal。工作登记更新后生效。",
+          "keywords": [
+            "合同续签",
+            "水岸维护"
+          ],
+          "location_code": "focus-b",
+          "starts": 19700,
+          "ends": null,
+          "quality": 0.94,
+          "filing_from": 20003,
+          "filing_until": 20094,
+          "organization": "river-patrol",
+          "arm": "pilot",
+          "service_seats": 4.0,
+          "bank_reach": 3.25,
+          "permit_years": 2.0,
+          "absent_signatures": 0,
+          "survey_hold": 6.0,
+          "pilot_ratio": 33.75,
+          "review_weight": 7.0,
+          "available_forms": 5.0,
+          "overlapping_campaigns": 0.0,
+          "consent_hold": 1.0,
+          "completed_clearance": 5.0,
+          "shared_sessions": 3.0,
+          "median_review": 24.5,
+          "queue_spare": 4.0,
+          "reviewer_count": 3.0,
+          "attachment_errors": 0.0,
+          "permit_review_book": {
+            "review_day": "SHR-edition-b",
+            "signed_at": 19998,
+            "observations": {
+              "SHR:notice-age": {
+                "unit": "unknown-scale-SHR",
+                "quantity": 1
+              },
+              "SHR:active-days": {
+                "unit": "weeks",
+                "quantity": 1.428571
+              },
+              "SHR:contact-volume": {
+                "unit": "count",
+                "quantity": 10.0
+              }
+            }
+          }
+        }
+      ],
+      "renewal_entry": [
+        {
+          "ref": "desk-delivery",
+          "group_cap": 1,
+          "min_score": 0,
+          "starts": 19880
+        }
+      ],
+      "review_saturation": [
+        {
+          "ref": "desk-policy",
+          "starts": 19100,
+          "weight": 0.55,
+          "minimum": 1,
+          "error_cap": 0.45,
+          "max_elapsed": 700
+        }
+      ]
+    },
+    "withdrawals": {}
+  },
+  "degraded": {
+    "query": "河滩 认养 续约",
+    "at": 20001,
+    "actor": "operator",
+    "scope": "desk",
+    "limit": 5,
+    "facts": {
+      "agreement": "river-patrol",
+      "renew_at": 20001,
+      "campaigns": [],
+      "maximum_notice_age": 5.0,
+      "left_until_renewal": 8.0,
+      "max_pilot_ratio": 40.0
+    },
+    "thread": "counter-11"
+  },
+  "restore": {
+    "command": "restore-prior",
+    "expected": 2,
+    "reason": "恢复上次经核验的发布",
+    "restore": 1
+  },
+  "recheck": {
+    "query": "河滩 认养 续约",
+    "at": 20005,
+    "actor": "operator",
+    "scope": "desk",
+    "limit": 5,
+    "facts": {
+      "agreement": "river-patrol",
+      "renew_at": 20001,
+      "campaigns": [],
+      "maximum_notice_age": 5.0,
+      "left_until_renewal": 8.0,
+      "max_pilot_ratio": 40.0
+    },
+    "thread": "counter-11"
+  },
+  "feedback": {
+    "actor": "operator",
+    "event": "observed-failure",
+    "success": false,
+    "elapsed_ms": 1400,
+    "at": 20002
+  }
+}

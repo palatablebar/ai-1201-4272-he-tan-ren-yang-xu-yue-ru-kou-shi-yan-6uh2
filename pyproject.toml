@@ -1,0 +1,11 @@
+[project]
+name = "shoreadopt"
+version = "0.1.0"
+description = "河滩认养续约入口实验"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"

@@ -1,0 +1,16 @@
+{
+  "query": "河滩 认养 续约",
+  "at": 20000,
+  "actor": "operator",
+  "scope": "desk",
+  "limit": 5,
+  "facts": {
+    "agreement": "river-patrol",
+    "renew_at": 20001,
+    "campaigns": [],
+    "maximum_notice_age": 5.0,
+    "left_until_renewal": 8.0,
+    "max_pilot_ratio": 40.0
+  },
+  "thread": "counter-11"
+}

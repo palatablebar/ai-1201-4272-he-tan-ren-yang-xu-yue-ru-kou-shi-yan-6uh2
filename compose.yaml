@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${HTTP_PORT:-18371}:8000"
+    environment:
+      DESK_DATABASE: /app/state/desk.sqlite3
+    volumes:
+      - desk_data:/app/state
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 12
+volumes:
+  desk_data:
